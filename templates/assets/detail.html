@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Asset {{ asset.asset_tag }}{% endblock %}
+{% block page_title %}Asset — {{ asset.asset_tag }}{% endblock %}
+{% block topbar_actions %}<a href="{{ url_for('assets') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6">
+  <div class="ticket-detail-card p-4 mb-3">
+    <h5 class="fw-bold mb-1">{{ asset.name }}</h5>
+    <span class="badge bg-primary mb-3">{{ asset.asset_tag }}</span>
+    <div class="row g-2 small mb-4">
+      <div class="col-5 text-muted">Category</div><div class="col-7">{{ asset.category }}</div>
+      <div class="col-5 text-muted">Status</div><div class="col-7"><span class="badge bg-{% if asset.status=='Available' %}success{% elif asset.status=='In Use' %}primary{% elif asset.status=='Maintenance' %}warning{% else %}secondary{% endif %}">{{ asset.status }}</span></div>
+      <div class="col-5 text-muted">Serial #</div><div class="col-7">{{ asset.serial_number or '—' }}</div>
+      <div class="col-5 text-muted">Assigned To</div><div class="col-7">{{ asset.owner.name if asset.owner else 'Unassigned' }}</div>
+      <div class="col-5 text-muted">Purchase Date</div><div class="col-7">{{ asset.purchase_date.strftime('%b %d, %Y') if asset.purchase_date else '—' }}</div>
+      <div class="col-5 text-muted">Notes</div><div class="col-7">{{ asset.notes or '—' }}</div>
+    </div>
+    <hr/>
+    <form method="POST">
+      <div class="mb-2"><label class="form-label">Status</label><select name="status" class="form-select form-select-sm">{% for s in ASSET_STATES %}<option value="{{ s }}" {% if asset.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+      <div class="mb-2"><label class="form-label">Assign To</label><select name="assigned_to" class="form-select form-select-sm"><option value="">— Unassigned —</option>{% for u in users %}<option value="{{ u.id }}" {% if asset.assigned_to==u.id %}selected{% endif %}>{{ u.name }}</option>{% endfor %}</select></div>
+      <div class="mb-3"><label class="form-label">Notes</label><textarea name="notes" class="form-control form-control-sm" rows="2">{{ asset.notes or '' }}</textarea></div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+        {% if current_user.role == 'admin' %}
+        </form><form method="POST" action="{{ url_for('delete_asset', asset_id=asset.id) }}">
+          <button class="btn btn-outline-danger btn-sm" onclick="return confirm('Delete asset?')"><i class="bi bi-trash"></i> Delete</button>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div></div>
+{% endblock %}

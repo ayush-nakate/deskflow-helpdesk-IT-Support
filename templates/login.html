@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block auth_content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-logo"><i class="bi bi-headset me-2"></i>DeskFlow IT</div>
+    <h5 class="fw-bold mb-1">Welcome back</h5>
+    <p class="text-muted mb-4" style="font-size:.9rem">Sign in to your account</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }} py-2 small">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    <form method="POST">
+      <div class="mb-3">
+        <label class="form-label">Email address</label>
+        <input type="email" name="email" class="form-control" placeholder="you@company.com" required>
+      </div>
+      <div class="mb-4">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Sign In</button>
+    </form>
+    <p class="text-center mt-3 mb-0 small text-muted">
+      No account? <a href="{{ url_for('register') }}">Create one</a>
+    </p>
+    <hr/>
+    <p class="text-muted small mb-1 fw-semibold">Demo accounts:</p>
+    <div class="d-flex flex-column gap-1" style="font-size:.78rem;color:#64748b">
+      <span><b>Admin:</b> admin@helpdesk.com / admin123</span>
+      <span><b>Tech:</b> tech@helpdesk.com / tech123</span>
+      <span><b>User:</b> user@helpdesk.com / user123</span>
+    </div>
+  </div>
+</div>
+{% endblock %}

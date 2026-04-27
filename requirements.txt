@@ -1,0 +1,13 @@
+flask>=3.0.0
+flask-sqlalchemy>=3.1.0
+flask-login>=0.6.3
+flask-mail>=0.10.0
+flask-socketio>=5.3.6
+werkzeug>=3.0.0
+pyotp>=2.9.0
+qrcode[pil]>=7.4.2
+flasgger>=0.9.7.1
+reportlab>=4.1.0
+python-dotenv>=1.0.0
+eventlet>=0.35.0
+pillow>=10.0.0

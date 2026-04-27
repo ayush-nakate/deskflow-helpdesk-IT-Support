@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Assets{% endblock %}
+{% block page_title %}Asset Management{% endblock %}
+{% block topbar_actions %}<a href="{{ url_for('new_asset') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Asset</a>{% endblock %}
+{% block content %}
+<div class="filter-bar mb-3">
+  <form method="GET" class="row g-2 align-items-end">
+    <div class="col-md-4"><select name="category" class="form-select form-select-sm"><option value="">All Categories</option>{% for c in ASSET_CATS %}<option value="{{ c }}" {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="col-md-4"><select name="status" class="form-select form-select-sm"><option value="">All Statuses</option>{% for s in ASSET_STATES %}<option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100">Filter</button></div>
+  </form>
+</div>
+<div class="table-card">
+  {% if assets %}
+  <table class="table mb-0">
+    <thead><tr><th>Asset Tag</th><th>Name</th><th>Category</th><th>Status</th><th>Assigned To</th><th>Serial</th><th></th></tr></thead>
+    <tbody>
+    {% for a in assets %}
+    <tr>
+      <td class="fw-bold text-primary">{{ a.asset_tag }}</td>
+      <td class="fw-medium">{{ a.name }}</td>
+      <td><span class="badge bg-light text-secondary">{{ a.category }}</span></td>
+      <td><span class="badge bg-{% if a.status=='Available' %}success{% elif a.status=='In Use' %}primary{% elif a.status=='Maintenance' %}warning{% else %}secondary{% endif %}">{{ a.status }}</span></td>
+      <td>{{ a.owner.name if a.owner else '—' }}</td>
+      <td class="text-muted small">{{ a.serial_number or '—' }}</td>
+      <td><a href="{{ url_for('asset_detail', asset_id=a.id) }}" class="btn btn-outline-secondary btn-sm py-0">View</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="empty-state"><i class="bi bi-laptop"></i><div class="fw-semibold">No assets yet</div></div>{% endif %}
+</div>
+<div class="text-muted small mt-2">{{ assets|length }} asset{{ 's' if assets|length!=1 }}</div>
+{% endblock %}

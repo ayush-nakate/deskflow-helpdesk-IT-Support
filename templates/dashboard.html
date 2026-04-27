@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('new_ticket') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Ticket</a>
+{% endblock %}
+{% block content %}
+
+{% if overdue %}
+<div class="alert alert-danger d-flex align-items-center mb-3" role="alert">
+  <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+  <div><b>{{ overdue|length }} ticket{{ 's' if overdue|length!=1 }} overdue SLA!</b>
+    {% for t in overdue[:3] %} <a href="{{ url_for('ticket_detail', ticket_id=t.id) }}" class="alert-link">#{{ t.id }}</a>{% endfor %}
+    {% if overdue|length > 3 %} and {{ overdue|length - 3 }} more…{% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  {% set stats = [
+    ('Total Tickets',total,'bi-ticket-detailed-fill','e8f0fe','2563eb'),
+    ('Open',open_t,'bi-circle-fill','dbeafe','3b82f6'),
+    ('In Progress',inprog_t,'bi-hourglass-split','fef9c3','ca8a04'),
+    ('Resolved',resolved_t,'bi-check-circle-fill','dcfce7','16a34a'),
+    ('Critical Open',critical_t,'bi-exclamation-triangle-fill','fee2e2','dc2626'),
+  ] %}
+  {% for label,val,icon,bg,color in stats %}
+  <div class="col-6 col-xl">
+    <div class="stat-card card p-3">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div class="stat-icon" style="background:#{{ bg }}"><i class="bi {{ icon }}" style="color:#{{ color }}"></i></div>
+      </div>
+      <div class="stat-value">{{ val }}</div>
+      <div class="stat-label">{{ label }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="table-card">
+      <div class="d-flex align-items-center justify-content-between p-3 border-bottom">
+        <h6 class="mb-0 fw-bold">Recent Tickets</h6>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('tickets', overdue=1) }}" class="btn btn-outline-danger btn-sm">⚠ Overdue</a>
+          <a href="{{ url_for('tickets') }}" class="btn btn-outline-secondary btn-sm">View All</a>
+        </div>
+      </div>
+      {% if recent %}
+      <table class="table mb-0">
+        <thead><tr><th>#</th><th>Title</th><th>Priority</th><th>Status</th><th>SLA</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for t in recent %}
+          <tr onclick="location.href='{{ url_for('ticket_detail', ticket_id=t.id) }}'" style="cursor:pointer">
+            <td class="text-muted">#{{ t.id }}</td>
+            <td class="fw-medium">{{ t.title[:42] }}{% if t.title|length>42 %}…{% endif %}
+              {% if t.is_overdue %}<span class="badge bg-danger ms-1" style="font-size:.6rem">OVERDUE</span>{% endif %}
+            </td>
+            <td><span class="priority-dot dot-{{ t.priority }}"></span>{{ t.priority }}</td>
+            <td><span class="badge bg-{{ STATUS_COLOR[t.status] }}">{{ t.status }}</span></td>
+            <td>
+              {% if t.sla_remaining_hours is not none and t.status not in ('Resolved','Closed') %}
+                <span data-sla-hours="{{ t.sla_remaining_hours }}" class="small"></span>
+              {% else %}—{% endif %}
+            </td>
+            <td class="text-muted">{{ t.created_at.strftime('%b %d') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<div class="empty-state"><i class="bi bi-inbox"></i>No tickets yet</div>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="chart-card h-100">
+      <h6 class="fw-bold mb-3">Tickets by Category</h6>
+      <canvas id="catChart" height="220"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+new Chart(document.getElementById('catChart'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ cat_data.keys()|list|tojson }},
+    datasets: [{ data: {{ cat_data.values()|list|tojson }},
+      backgroundColor: ['#3b82f6','#8b5cf6','#06b6d4','#f59e0b','#ef4444','#6b7280'],
+      borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }, cutout: '65%' }
+});
+</script>
+{% endblock %}

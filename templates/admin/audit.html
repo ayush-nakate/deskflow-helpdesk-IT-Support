@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Audit Log{% endblock %}
+{% block page_title %}Audit Log{% endblock %}
+{% block content %}
+<div class="table-card">
+  <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+    <h6 class="mb-0 fw-bold">System Audit Log <span class="badge bg-light text-secondary ms-1">{{ logs|length }}</span></h6>
+    <span class="text-muted small">Last 200 entries</span>
+  </div>
+  <table class="table mb-0">
+    <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Entity</th><th>Details</th><th>IP</th></tr></thead>
+    <tbody>
+    {% for log in logs %}
+    <tr>
+      <td class="text-muted small">{{ log.created_at.strftime('%b %d %H:%M') }}</td>
+      <td class="small">{{ log.user.name if log.user else 'System' }}</td>
+      <td><span class="badge bg-{% if 'DELETE' in log.action %}danger{% elif 'CREATE' in log.action %}success{% elif 'LOGIN' in log.action %}primary{% else %}secondary{% endif %} small">{{ log.action }}</span></td>
+      <td class="small text-muted">{{ log.entity_type or '—' }}{% if log.entity_id %} #{{ log.entity_id }}{% endif %}</td>
+      <td class="small text-muted">{{ log.details or '—' }}</td>
+      <td class="small text-muted">{{ log.ip_address or '—' }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

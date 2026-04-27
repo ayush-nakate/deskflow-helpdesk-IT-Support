@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block page_title %}Error{% endblock %}
+{% block content %}
+<div class="empty-state" style="padding:5rem">
+  <i class="bi bi-exclamation-triangle" style="color:#ef4444"></i>
+  <div class="fw-bold fs-4">{{ code }}</div>
+  <p class="text-muted">{{ msg }}</p>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">Go to Dashboard</a>
+</div>
+{% endblock %}

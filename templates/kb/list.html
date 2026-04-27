@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Knowledge Base{% endblock %}
+{% block page_title %}Knowledge Base{% endblock %}
+{% block topbar_actions %}{% if current_user.role in ('admin','technician') %}<a href="{{ url_for('kb_new') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Article</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="filter-bar mb-3">
+  <form method="GET" class="row g-2 align-items-end">
+    <div class="col-md-6"><div class="input-group input-group-sm"><span class="input-group-text bg-white"><i class="bi bi-search"></i></span><input type="text" name="q" class="form-control" placeholder="Search articles…" value="{{ q }}"></div></div>
+    <div class="col-md-4"><select name="category" class="form-select form-select-sm"><option value="">All Categories</option>{% for c in KB_CATEGORIES %}<option value="{{ c }}" {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100">Search</button></div>
+  </form>
+</div>
+{% if articles %}
+<div class="row g-3">{% for a in articles %}
+  <div class="col-md-6"><a href="{{ url_for('kb_detail', article_id=a.id) }}" class="text-decoration-none">
+    <div class="stat-card card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2"><span class="badge bg-light text-secondary">{{ a.category }}</span><span class="text-muted small">{{ a.views }} views</span></div>
+      <h6 class="fw-bold text-dark mb-1">{{ a.title }}</h6>
+      <p class="text-muted small mb-2">{{ a.body[:100] }}…</p>
+      <div class="d-flex gap-3 mt-auto" style="font-size:.75rem;color:#64748b">
+        <span><i class="bi bi-hand-thumbs-up me-1"></i>{{ a.helpful_yes }}</span>
+        <span><i class="bi bi-person me-1"></i>{{ a.author.name }}</span>
+        <span>{{ a.updated_at.strftime('%b %d, %Y') }}</span>
+      </div>
+    </div></a></div>
+{% endfor %}</div>
+{% else %}<div class="empty-state"><i class="bi bi-book"></i><div class="fw-semibold">No articles found</div></div>{% endif %}
+{% endblock %}

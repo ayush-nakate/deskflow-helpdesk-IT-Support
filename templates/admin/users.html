@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Users{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="table-card">
+  <div class="p-3 border-bottom">
+    <h6 class="mb-0 fw-bold">All Users <span class="badge bg-light text-secondary ms-1">{{ users|length }}</span></h6>
+  </div>
+  <table class="table mb-0">
+    <thead>
+      <tr><th>Name</th><th>Email</th><th>Role</th><th>Tickets</th><th>Joined</th><th>Change Role</th></tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <div class="avatar" style="width:30px;height:30px;font-size:.75rem">{{ u.name[0].upper() }}</div>
+            <span class="fw-medium">{{ u.name }}</span>
+            {% if u.id == current_user.id %}<span class="badge bg-primary" style="font-size:.65rem">You</span>{% endif %}
+          </div>
+        </td>
+        <td class="text-muted">{{ u.email }}</td>
+        <td><span class="badge role-badge role-{{ u.role }}">{{ u.role }}</span></td>
+        <td>{{ u.tickets_created|length }}</td>
+        <td class="text-muted">{{ u.created_at.strftime('%b %d, %Y') }}</td>
+        <td>
+          {% if u.id != current_user.id %}
+          <form method="POST" action="{{ url_for('change_role', uid=u.id) }}" class="d-flex gap-1">
+            <select name="role" class="form-select form-select-sm" style="width:auto">
+              {% for r in ('user','technician','admin') %}
+                <option value="{{ r }}" {% if u.role==r %}selected{% endif %}>{{ r }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+          </form>
+          {% else %}
+          <span class="text-muted small">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
